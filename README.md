@@ -1,91 +1,77 @@
-# Clario — AI-Powered Job Hunting Assistant
+<div align="center">
 
-Integrated HackHorizon MVP with a React/TypeScript/Tailwind frontend and FastAPI/SQLAlchemy backend.
+# Clario
+### AI-Powered Job Hunting Assistant
 
-## What is implemented
+*Search jobs, tailor applications, prep for interviews, and track your pipeline — in one place.*
 
-The application is deliberately limited to backend-supported features and the five judged user journeys:
+`React` · `TypeScript` · `Tailwind` · `FastAPI` · `SQLAlchemy` · `Groq`
 
-1. **Job Search & Recommendations** — natural-language search, four structured filters (location/remote, role level, salary, posted date), ranking, resume-aware match score, matching/missing skills.
-2. **Application Assistance** — PDF/DOCX/TXT parsing, >=5 gap items, >=5 resume bullet suggestions, 250–400 word job-specific cover-letter generation, demo application autofill.
-3. **Interview Preparation** — >=8 job-specific questions across behavioral, technical and culture-fit categories, strong-answer outlines, sequential answer submission and AI feedback for clarity/structure/relevance.
-4. **Application Tracker** — persistent per-user Saved/Applied/Interviewing/Offer/Rejected/Closed status, follow-up dates, upcoming items, status summary.
-5. **Insights & Analytics** — total applications, response rate, average response time, status breakdown, four-week application volume trend, and a clearly labeled salary benchmark.
+</div>
 
-Unsupported UI-only features from the original Clario prototype (social login, forgot-password workflow, document library, generic career chatbot, settings/preferences with no backend storage) were removed so every visible product action maps to backend logic.
+---
 
-## Repository layout
+## Features
 
-```text
-backend/   FastAPI + SQLAlchemy + SQLite + Anthropic Claude
-frontend/  React + TypeScript + Tailwind + Vite
-docs/      architecture, use-case checklist, deployment notes
-```
+| Module | What it does |
+|---|---|
+| **Job Search** | Natural-language search, 4 filters (location, remote, level, salary), resume-aware match score |
+| **Application Assistant** | Parses your resume, finds skill gaps, drafts a tailored cover letter, autofills applications |
+| **Interview Prep** | 8+ role-specific questions across behavioral/technical/culture-fit, with a mock-interview AI coach |
+| **Application Tracker** | Saved → Applied → Interviewing → Offer, with follow-up dates and status history |
+| **Insights** | Response rate, response time, application trends, salary benchmarks |
+| **Career Assistant** | Live chat backed by Groq, aware of your resume — plus one-off document Q&A |
 
-## Local backend
+## Not yet implemented
 
-Use Python 3.13.
+- **Live job fetching** — all 250 jobs are from a seeded dataset (clearly labeled `source: "seed"` in the UI). A stub for a real source exists at `backend/app/seed_data.py::ingest_from_api()`.
+
+## Quick start
 
 ```powershell
+# Backend
 cd backend
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt --default-timeout=120
-Copy-Item .env.example .env
-```
-
-Edit `backend/.env` and set your real `ANTHROPIC_API_KEY` and a random `JWT_SECRET`. Never commit `.env`.
-
-```powershell
+python -m venv .venv && .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # then add your GROQ_API_KEY + JWT_SECRET
 python -m uvicorn app.main:app --reload
 ```
 
-Backend: `http://127.0.0.1:8000`  
-Swagger: `http://127.0.0.1:8000/docs`
-
-The app automatically seeds 250 synthetic jobs the first time the database starts. The UI labels this data as sample/mock data.
-
-If you previously ran the older backend and already have `backend/jobhunt.db`, delete that file once before starting this integrated version so the improved judging-oriented 250-job seed set is created.
-
-## Local frontend
-
-Install Node.js LTS, then:
-
 ```powershell
+# Frontend (new terminal)
 cd frontend
 npm install
 Copy-Item .env.example .env
 npm run dev
 ```
 
-Frontend: `http://localhost:3000`
+| Service | URL |
+|---|---|
+| Frontend | `http://localhost:3000` |
+| Backend | `http://127.0.0.1:8000` |
+| API docs | `http://127.0.0.1:8000/docs` |
 
-`frontend/.env` for local development:
+Get a free Groq key at **console.groq.com**. Have an old `backend/jobhunt.db`? Delete it once before running — the schema has changed.
 
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
+## Architecture
+
+```
+Vercel (frontend)  --HTTPS/JWT-->  Render (FastAPI backend)
+                                        |
+                                        +-- Groq API
+                                        +-- SQLite on a persistent disk
 ```
 
-## Production deployment
+`render.yaml` at the repo root is ready to deploy the backend, disk included. Don't deploy the backend to Vercel serverless — SQLite needs a persistent filesystem.
 
-Chosen architecture:
+## Structure
 
-```text
-Vercel (React frontend)
-          |
-          | HTTPS + JWT
-          v
-Render/Railway (FastAPI backend)
-          |
-          +-- Anthropic Claude API
-          +-- SQLite on persistent disk
 ```
-
-Do not deploy production SQLite to Vercel's ephemeral filesystem. If the backend is hosted on Render with a persistent disk, set `DATABASE_URL` to the mounted SQLite path. See `docs/DEPLOYMENT.md`.
+backend/    FastAPI, SQLAlchemy, SQLite, Groq
+frontend/   React, TypeScript, Tailwind, Vite
+render.yaml Render deployment config
+```
 
 ## Secrets
 
-- `ANTHROPIC_API_KEY` exists only on the backend.
-- `JWT_SECRET` exists only on the backend.
-- Frontend receives only `VITE_API_BASE_URL`.
-- Resume endpoints and all personal tracking/AI workflows require JWT authentication.
+`GROQ_API_KEY` and `JWT_SECRET` live only on the backend. The frontend only ever sees `VITE_API_BASE_URL`. Never commit `.env` — only `.env.example` (blank values) belongs in the repo.
