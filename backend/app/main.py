@@ -1,26 +1,31 @@
-"""
-Entry point. Run with: uvicorn app.main:app --reload
-Interactive API docs (great for your teammate + judges) at /docs once running.
-"""
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
-from app.routers import auth, jobs, profile, applications, interview, dashboard, analytics
+from app.routers import auth, jobs, profile, applications, interview, dashboard, analytics, assistant
+from app.seed_data import run as seed_jobs
+from app.config import settings
 
-Base.metadata.create_all(bind=engine)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    seed_jobs()  # idempotent: skips once >=200 jobs exist
+    yield
+
 
 app = FastAPI(
     title="AI Job Hunting Assistant API",
-    description="Backend for HackHorizon Problem Statement 1",
-    version="0.1.0",
+    description="HackHorizon MVP backend covering UC-1 through UC-5",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
-# Allow the React/Vue frontend (running on a different port) to call this API.
-# Tighten allow_origins to your deployed frontend URL before submission.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -33,11 +38,12 @@ app.include_router(applications.router)
 app.include_router(interview.router)
 app.include_router(dashboard.router)
 app.include_router(analytics.router)
+app.include_router(assistant.router)
 
 
 @app.get("/")
 def root():
-    return {"status": "ok", "message": "AI Job Hunting Assistant API. See /docs for endpoints."}
+    return {"status": "ok", "message": "AI Job Hunting Assistant API. See /docs."}
 
 
 @app.get("/health")

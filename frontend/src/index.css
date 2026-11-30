@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    border-color: rgba(23, 32, 29, 0.08);
+  }
+  
+  body {
+    background-color: #FAF9F5;
+    color: #17201D;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Custom scrollbar for modern subtle appearance */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E4E2DC;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #CDC9C0;
+}
+
+/* Accent utilities for Clario visual system */
+.font-display {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.bg-clario-ivory {
+  background-color: #FAF9F5;
+}
+
+.bg-clario-teal {
+  background-color: #174C45;
+}
+
+.text-clario-teal {
+  color: #174C45;
+}
+
+.border-clario-teal {
+  border-color: #174C45;
+}
+
+.bg-clario-mint {
+  background-color: #B9DED1;
+}
+
+.text-clario-charcoal {
+  color: #17201D;
+}
+
+.shadow-clario-sm {
+  box-shadow: 0 1px 3px rgba(23, 32, 29, 0.05), 0 1px 2px rgba(23, 32, 29, 0.03);
+}
+
+.shadow-clario-md {
+  box-shadow: 0 4px 20px -2px rgba(23, 32, 29, 0.06), 0 2px 6px -1px rgba(23, 32, 29, 0.03);
+}
+
+.shadow-clario-lg {
+  box-shadow: 0 12px 36px -4px rgba(23, 76, 69, 0.12), 0 4px 12px -2px rgba(23, 32, 29, 0.04);
+}
+
+.shadow-clario-float {
+  box-shadow: 0 20px 48px -8px rgba(23, 76, 69, 0.14), 0 8px 20px -4px rgba(23, 32, 29, 0.06);
+}

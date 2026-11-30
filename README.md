@@ -1,121 +1,77 @@
-# AI-Powered Job Hunting Assistant
+<div align="center">
 
-> An AI-powered career management platform that helps job seekers discover relevant opportunities, understand their job fit, tailor applications, prepare for interviews, and track their entire job-hunting journey from one place.
+# Clario
+### AI-Powered Job Hunting Assistant
 
----
+*Search jobs, tailor applications, prep for interviews, and track your pipeline — in one place.*
 
-## 📌 Project Overview
+`React` · `TypeScript` · `Tailwind` · `FastAPI` · `SQLAlchemy` · `Groq`
 
-The **AI-Powered Job Hunting Assistant** is a full-stack AI career platform designed to make the job-hunting process more organized, personalized, and human-friendly.
-
-Instead of making users manually switch between job boards, resumes, cover-letter tools, interview-preparation websites, spreadsheets, and notes, the platform aims to bring the major parts of the job-search journey into a single workspace.
-
-The system combines:
-
-- Job discovery
-- Resume processing
-- Job-resume matching
-- Skill-gap identification
-- AI-powered application tailoring
-- Cover-letter generation
-- Interview preparation
-- Mock interviews
-- Application tracking
-- Career analytics
-
-The project is currently being developed as an **MVP**.
-
-The backend foundation, database layer, AI service layer, resume processing, matching system, application management, interview system, analytics, authentication, and seeded job dataset have been implemented.
-
-The frontend is being developed separately and will communicate with the backend through REST APIs.
+</div>
 
 ---
 
-# 🎯 Problem Statement
+## Features
 
-Job hunting is often fragmented.
+| Module | What it does |
+|---|---|
+| **Job Search** | Natural-language search, 4 filters (location, remote, level, salary), resume-aware match score |
+| **Application Assistant** | Parses your resume, finds skill gaps, drafts a tailored cover letter, autofills applications |
+| **Interview Prep** | 8+ role-specific questions across behavioral/technical/culture-fit, with a mock-interview AI coach |
+| **Application Tracker** | Saved → Applied → Interviewing → Offer, with follow-up dates and status history |
+| **Insights** | Response rate, response time, application trends, salary benchmarks |
+| **Career Assistant** | Live chat backed by Groq, aware of your resume — plus one-off document Q&A |
 
-A typical job seeker may have to:
+## Not yet implemented
 
-1. Search LinkedIn or another job platform.
-2. Open multiple job listings.
-3. Compare each job with their resume manually.
-4. Figure out which skills they are missing.
-5. Modify their resume for every job.
-6. Write a new cover letter.
-7. Apply through different platforms.
-8. Remember application deadlines and follow-ups.
-9. Prepare separately for interviews.
-10. Track everything using spreadsheets, notes, or memory.
+- **Live job fetching** — all 250 jobs are from a seeded dataset (clearly labeled `source: "seed"` in the UI). A stub for a real source exists at `backend/app/seed_data.py::ingest_from_api()`.
 
-This creates several problems:
+## Quick start
 
-- Time-consuming job searching
-- Repetitive application preparation
-- Poor understanding of job fit
-- Generic resumes and cover letters
-- Missed follow-ups
-- Unorganized application tracking
-- Lack of personalized interview preparation
+```powershell
+# Backend
+cd backend
+python -m venv .venv && .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # then add your GROQ_API_KEY + JWT_SECRET
+python -m uvicorn app.main:app --reload
+```
 
-The goal of this project is to turn this fragmented process into one connected career workflow.
+```powershell
+# Frontend (new terminal)
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
----
+| Service | URL |
+|---|---|
+| Frontend | `http://localhost:3000` |
+| Backend | `http://127.0.0.1:8000` |
+| API docs | `http://127.0.0.1:8000/docs` |
 
-# 💡 Our Solution
+Get a free Groq key at **console.groq.com**. Have an old `backend/jobhunt.db`? Delete it once before running — the schema has changed.
 
-The AI-Powered Job Hunting Assistant acts as a personal career assistant.
+## Architecture
 
-The platform is designed around the following workflow:
+```
+Vercel (frontend)  --HTTPS/JWT-->  Render (FastAPI backend)
+                                        |
+                                        +-- Groq API
+                                        +-- SQLite on a persistent disk
+```
 
-```text
-                    USER
-                      │
-                      ▼
-               Create Account
-                      │
-                      ▼
-                Upload Resume
-                      │
-                      ▼
-              Build User Profile
-                      │
-                      ▼
-                Explore Jobs
-                      │
-                      ▼
-             Search / Filter Jobs
-                      │
-                      ▼
-              Job-Resume Matching
-                      │
-             ┌────────┴────────┐
-             ▼                 ▼
-        Match Score        Skill Gaps
-             │                 │
-             └────────┬────────┘
-                      ▼
-                Select a Job
-                      │
-                      ▼
-             Tailor Application
-                      │
-              ┌───────┴────────┐
-              ▼                ▼
-       Resume Suggestions   Cover Letter
-              │                │
-              └───────┬────────┘
-                      ▼
-              Track Application
-                      │
-                      ▼
-             Prepare for Interview
-                      │
-                      ▼
-               Mock Interview
-                      │
-                      ▼
-                AI Feedback
-                      │
-                      ▼
-                  Analytics
+`render.yaml` at the repo root is ready to deploy the backend, disk included. Don't deploy the backend to Vercel serverless — SQLite needs a persistent filesystem.
+
+## Structure
+
+```
+backend/    FastAPI, SQLAlchemy, SQLite, Groq
+frontend/   React, TypeScript, Tailwind, Vite
+render.yaml Render deployment config
+```
+
+## Secrets
+
+`GROQ_API_KEY` and `JWT_SECRET` live only on the backend. The frontend only ever sees `VITE_API_BASE_URL`. Never commit `.env` — only `.env.example` (blank values) belongs in the repo.
